@@ -1,0 +1,27 @@
+// Task.swift
+import Foundation
+
+enum TaskCategory: String, CaseIterable {
+    case trash = "Мусор"
+    case dog = "Собака"
+    case cat = "Кот"
+    case other = "Другое"
+    
+    var icon: String {
+        switch self {
+        case .trash: return "trash.fill"
+        case .dog: return "dog.fill"
+        case .cat: return "cat.fill"
+        case .other: return "questionmark"
+        }
+    }
+}
+
+struct NeighborTask: Identifiable, Codable {
+    let id = UUID()
+    var title: String
+    var category: TaskCategory
+    var deadline: Date
+    var isCompleted: Bool = false
+    var neighborName: String
+}
