@@ -1,0 +1,11 @@
+// NeighborHelpApp.swift
+import SwiftUI
+
+@main
+struct NeighborHelpApp: App {
+    var body: some Scene {
+        WindowGroup {
+            TaskListView()
+        }
+    }
+}
