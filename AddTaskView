@@ -1,0 +1,60 @@
+// AddTaskView.swift
+import SwiftUI
+
+struct AddTaskView: View {
+    @Environment(\.dismiss) var dismiss
+    @ObservedObject var manager: TaskManager
+    
+    @State private var title = ""
+    @State private var category = TaskCategory.trash
+    @State private var deadline = Date()
+    @State private var neighborName = ""
+    
+    var body: some View {
+        NavigationView {
+            Form {
+                Section("Описание") {
+                    TextField("Что нужно сделать?", text: $title)
+                    TextField("Имя соседа", text: $neighborName)
+                }
+                
+                Section("Категория") {
+                    Picker("Категория", selection: $category) {
+                        ForEach(TaskCategory.allCases, id: \.self) { cat in
+                            Label(cat.rawValue, systemImage: cat.icon)
+                                .tag(cat)
+                        }
+                    }
+                    .pickerStyle(.menu)
+                }
+                
+                Section("Срок") {
+                    DatePicker("Дата", selection: $deadline, displayedComponents: [.date, .hourAndMinute])
+                }
+            }
+            .navigationTitle("Новое задание")
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("Отмена") { dismiss() }
+                }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Добавить") {
+                        saveTask()
+                        dismiss()
+                    }
+                    .disabled(title.isEmpty || neighborName.isEmpty)
+                }
+            }
+        }
+    }
+    
+    func saveTask() {
+        let task = NeighborTask(
+            title: title,
+            category: category,
+            deadline: deadline,
+            neighborName: neighborName
+        )
+        manager.addTask(task)
+    }
+}
