@@ -1,0 +1,76 @@
+// TaskListView.swift
+import SwiftUI
+
+struct TaskListView: View {
+    @StateObject private var manager = TaskManager()
+    @State private var showingAddTask = false
+    
+    var body: some View {
+        NavigationView {
+            List {
+                ForEach(manager.tasks) { task in
+                    HStack {
+                        Image(systemName: task.category.icon)
+                            .foregroundColor(colorForCategory(task.category))
+                            .frame(width: 30)
+                        
+                        VStack(alignment: .leading) {
+                            Text(task.title)
+                                .strikethrough(task.isCompleted)
+                                .font(.headline)
+                            HStack {
+                                Text("Сосед: \(task.neighborName)")
+                                    .font(.caption)
+                                Spacer()
+                                Text(formatDate(task.deadline))
+                                    .font(.caption)
+                                    .foregroundColor(isOverdue(task) ? .red : .gray)
+                            }
+                        }
+                        
+                        Spacer()
+                        
+                        Button(action: {
+                            manager.toggleCompletion(for: task)
+                        }) {
+                            Image(systemName: task.isCompleted ? "checkmark.circle.fill" : "circle")
+                                .foregroundColor(task.isCompleted ? .green : .gray)
+                        }
+                    }
+                    .padding(.vertical, 4)
+                }
+                .onDelete(perform: manager.deleteTask)
+            }
+            .navigationTitle("Помощь соседям")
+            .toolbar {
+                ToolbarItem(placement: .navigationBarTrailing) {
+                    Button(action: { showingAddTask = true }) {
+                        Image(systemName: "plus")
+                    }
+                }
+            }
+            .sheet(isPresented: $showingAddTask) {
+                AddTaskView(manager: manager)
+            }
+        }
+    }
+    
+    func colorForCategory(_ category: TaskCategory) -> Color {
+        switch category {
+        case .trash: return .blue
+        case .dog: return .orange
+        case .cat: return .yellow
+        case .other: return .gray
+        }
+    }
+    
+    func formatDate(_ date: Date) -> String {
+        let formatter = DateFormatter()
+        formatter.dateStyle = .short
+        return formatter.string(from: date)
+    }
+    
+    func isOverdue(_ task: NeighborTask) -> Bool {
+        !task.isCompleted && task.deadline < Date()
+    }
+}
