@@ -1,0 +1,58 @@
+// TaskManager.swift
+import SwiftUI
+
+class TaskManager: ObservableObject {
+    @Published var tasks: [NeighborTask] = []
+    
+    private let saveKey = "savedTasks"
+    
+    init() {
+        loadTasks()
+        // Добавим примеры
+        if tasks.isEmpty {
+            addExampleTasks()
+        }
+    }
+    
+    func addTask(_ task: NeighborTask) {
+        tasks.append(task)
+        saveTasks()
+    }
+    
+    func toggleCompletion(for task: NeighborTask) {
+        if let index = tasks.firstIndex(where: { $0.id == task.id }) {
+            tasks[index].isCompleted.toggle()
+            saveTasks()
+        }
+    }
+    
+    func deleteTask(at offsets: IndexSet) {
+        tasks.remove(atOffsets: offsets)
+        saveTasks()
+    }
+    
+    private func addExampleTasks() {
+        let calendar = Calendar.current
+        let tomorrow = calendar.date(byAdding: .day, value: 1, to: Date()) ?? Date()
+        let today = Date()
+        
+        tasks = [
+            NeighborTask(title: "Вынести мусор", category: .trash, deadline: today, neighborName: "Иван"),
+            NeighborTask(title: "Погулять с собакой", category: .dog, deadline: tomorrow, neighborName: "Мария"),
+            NeighborTask(title: "Покормить кота", category: .cat, deadline: today, neighborName: "Алексей")
+        ]
+    }
+    
+    private func saveTasks() {
+        if let encoded = try? JSONEncoder().encode(tasks) {
+            UserDefaults.standard.set(encoded, forKey: saveKey)
+        }
+    }
+    
+    private func loadTasks() {
+        if let data = UserDefaults.standard.data(forKey: saveKey),
+           let savedTasks = try? JSONDecoder().decode([NeighborTask].self, from: data) {
+            tasks = savedTasks
+        }
+    }
+}
